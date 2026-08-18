@@ -1,0 +1,197 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block title %}
+        Electricity Consumption Prediction
+        {% endblock %}
+    </title>
+
+
+    <!-- ==================================================
+         STYLESHEET
+    ================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="{% static 'predictor/css/style.css' %}"
+    >
+
+</head>
+
+
+<body>
+
+
+<div class="app-container">
+
+
+    <!-- ==================================================
+         SIDEBAR
+    ================================================== -->
+
+    <aside class="sidebar">
+
+
+        <!-- BRAND -->
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                ⚡
+            </div>
+
+            <div class="brand-text">
+
+                <h2>
+                    EnergyPredict
+                </h2>
+
+                <p>
+                    ML POWERED ANALYTICS
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="navigation">
+
+
+            <a
+                href="{% url 'dashboard' %}"
+                class="nav-link
+                {% if request.resolver_match.url_name == 'dashboard' %}
+                    active
+                {% endif %}"
+            >
+
+                <span class="nav-icon">
+                    ▦
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a
+                href="{% url 'prediction' %}"
+                class="nav-link
+                {% if request.resolver_match.url_name == 'prediction' %}
+                    active
+                {% endif %}"
+            >
+
+                <span class="nav-icon">
+                    ⚡
+                </span>
+
+                <span>
+                    Prediction
+                </span>
+
+            </a>
+
+
+            <a
+                href="{% url 'evaluation' %}"
+                class="nav-link
+                {% if request.resolver_match.url_name == 'evaluation' %}
+                    active
+                {% endif %}"
+            >
+
+                <span class="nav-icon">
+                    ▥
+                </span>
+
+                <span>
+                    Evaluation
+                </span>
+
+            </a>
+
+
+        </nav>
+
+
+        <!-- MODEL INFORMATION -->
+
+        <div class="model-badge">
+
+            <div class="model-badge-title">
+                MODEL
+            </div>
+
+            <div class="model-badge-value">
+                XGBoost Regressor
+            </div>
+
+            <div class="model-badge-status">
+                ● Ready for Prediction
+            </div>
+
+        </div>
+
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="sidebar-footer">
+
+            <p>
+                Electricity Consumption
+            </p>
+
+            <span>
+                Machine Learning Web Interface
+            </span>
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- ==================================================
+         MAIN CONTENT
+    ================================================== -->
+
+    <main class="main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+</div>
+
+
+<!-- ==================================================
+     PAGE-SPECIFIC JAVASCRIPT
+================================================== -->
+
+{% block scripts %}
+{% endblock %}
+
+
+</body>
+
+</html>

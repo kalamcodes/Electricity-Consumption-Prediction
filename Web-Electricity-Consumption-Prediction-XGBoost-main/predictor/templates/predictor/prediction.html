@@ -1,0 +1,874 @@
+{% extends "predictor/base.html" %}
+
+
+{% block title %}
+Prediction | Electricity Consumption Prediction
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- ==================================================
+     PAGE HEADER
+=================================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <p class="page-label">
+            XGBOOST REGRESSION
+        </p>
+
+        <h1>
+            Electricity Consumption Prediction
+        </h1>
+
+        <p class="page-description">
+            Enter environmental, historical, and
+            time-based information to predict
+            electricity consumption.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     PREDICTION LAYOUT
+=================================================== -->
+
+<div class="prediction-layout">
+
+
+    <!-- ==================================================
+         INPUT FORM
+    =================================================== -->
+
+    <div class="content-card prediction-card">
+
+
+        <!-- FORM HEADER -->
+
+        <div class="card-header">
+
+
+            <div>
+
+                <p class="page-label">
+                    PREDICTION INPUT
+                </p>
+
+                <h2>
+                    Enter Prediction Details
+                </h2>
+
+                <p>
+                    Provide the required values below.
+                </p>
+
+            </div>
+
+
+            <!-- SAMPLE BUTTON -->
+
+            <button
+                type="button"
+                class="sample-button"
+                onclick="loadSampleInput()">
+
+                Load Sample Input
+
+            </button>
+
+
+        </div>
+
+
+        <!-- ==================================================
+             FORM
+        =================================================== -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+
+            <!-- ==================================================
+                 ENVIRONMENTAL CONDITIONS
+            =================================================== -->
+
+            <div class="form-section">
+
+
+                <div class="form-section-header">
+
+                    <div>
+
+                        <p class="form-section-number">
+                            01
+                        </p>
+
+                        <h3>
+                            Environmental Conditions
+                        </h3>
+
+                    </div>
+
+                    <span>
+                        4 Features
+                    </span>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- TEMPERATURE -->
+
+                    <div class="form-group">
+
+                        <label for="temperature">
+                            Temperature
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="temperature"
+                            name="temperature"
+                            value="{{ form_data.temperature|default:'' }}"
+                            placeholder="e.g. 25.5"
+                            required>
+
+                        <span>
+                            Temperature in °C
+                        </span>
+
+                    </div>
+
+
+                    <!-- HUMIDITY -->
+
+                    <div class="form-group">
+
+                        <label for="humidity">
+                            Humidity
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="humidity"
+                            name="humidity"
+                            value="{{ form_data.humidity|default:'' }}"
+                            placeholder="e.g. 65"
+                            required>
+
+                        <span>
+                            Relative humidity (%)
+                        </span>
+
+                    </div>
+
+
+                    <!-- WIND SPEED -->
+
+                    <div class="form-group">
+
+                        <label for="wind_speed">
+                            Wind Speed
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="wind_speed"
+                            name="wind_speed"
+                            value="{{ form_data.wind_speed|default:'' }}"
+                            placeholder="e.g. 12.5"
+                            required>
+
+                        <span>
+                            Wind speed
+                        </span>
+
+                    </div>
+
+
+                    <!-- AVERAGE PAST CONSUMPTION -->
+
+                    <div class="form-group">
+
+                        <label for="avg_past_consumption">
+                            Average Past Consumption
+                        </label>
+
+                        <input
+                            type="number"
+                            step="any"
+                            id="avg_past_consumption"
+                            name="avg_past_consumption"
+                            value="{{ form_data.avg_past_consumption|default:'' }}"
+                            placeholder="e.g. 4.5"
+                            required>
+
+                        <span>
+                            Historical average consumption
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 DATE INFORMATION
+            =================================================== -->
+
+            <div class="form-section">
+
+
+                <div class="form-section-header">
+
+                    <div>
+
+                        <p class="form-section-number">
+                            02
+                        </p>
+
+                        <h3>
+                            Date Information
+                        </h3>
+
+                    </div>
+
+                    <span>
+                        4 Features
+                    </span>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- YEAR -->
+
+                    <div class="form-group">
+
+                        <label for="year">
+                            Year
+                        </label>
+
+                        <input
+                            type="number"
+                            id="year"
+                            name="year"
+                            value="{{ form_data.year|default:'' }}"
+                            placeholder="e.g. 2026"
+                            required>
+
+                        <span>
+                            Year of prediction
+                        </span>
+
+                    </div>
+
+
+                    <!-- MONTH -->
+
+                    <div class="form-group">
+
+                        <label for="month">
+                            Month
+                        </label>
+
+                        <select
+                            id="month"
+                            name="month"
+                            required>
+
+                            <option value="">
+                                Select Month
+                            </option>
+
+                            <option value="1"
+                                {% if form_data.month == 1 %}
+                                selected
+                                {% endif %}>
+                                January
+                            </option>
+
+                            <option value="2"
+                                {% if form_data.month == 2 %}
+                                selected
+                                {% endif %}>
+                                February
+                            </option>
+
+                            <option value="3"
+                                {% if form_data.month == 3 %}
+                                selected
+                                {% endif %}>
+                                March
+                            </option>
+
+                            <option value="4"
+                                {% if form_data.month == 4 %}
+                                selected
+                                {% endif %}>
+                                April
+                            </option>
+
+                            <option value="5"
+                                {% if form_data.month == 5 %}
+                                selected
+                                {% endif %}>
+                                May
+                            </option>
+
+                            <option value="6"
+                                {% if form_data.month == 6 %}
+                                selected
+                                {% endif %}>
+                                June
+                            </option>
+
+                            <option value="7"
+                                {% if form_data.month == 7 %}
+                                selected
+                                {% endif %}>
+                                July
+                            </option>
+
+                            <option value="8"
+                                {% if form_data.month == 8 %}
+                                selected
+                                {% endif %}>
+                                August
+                            </option>
+
+                            <option value="9"
+                                {% if form_data.month == 9 %}
+                                selected
+                                {% endif %}>
+                                September
+                            </option>
+
+                            <option value="10"
+                                {% if form_data.month == 10 %}
+                                selected
+                                {% endif %}>
+                                October
+                            </option>
+
+                            <option value="11"
+                                {% if form_data.month == 11 %}
+                                selected
+                                {% endif %}>
+                                November
+                            </option>
+
+                            <option value="12"
+                                {% if form_data.month == 12 %}
+                                selected
+                                {% endif %}>
+                                December
+                            </option>
+
+                        </select>
+
+                        <span>
+                            Month of prediction
+                        </span>
+
+                    </div>
+
+
+                    <!-- DAY -->
+
+                    <div class="form-group">
+
+                        <label for="day">
+                            Day
+                        </label>
+
+                        <input
+                            type="number"
+                            id="day"
+                            name="day"
+                            min="1"
+                            max="31"
+                            value="{{ form_data.day|default:'' }}"
+                            placeholder="1 - 31"
+                            required>
+
+                        <span>
+                            Day of month
+                        </span>
+
+                    </div>
+
+
+                    <!-- DAY OF WEEK -->
+
+                    <div class="form-group">
+
+                        <label for="day_of_week">
+                            Day of Week
+                        </label>
+
+                        <select
+                            id="day_of_week"
+                            name="day_of_week"
+                            required>
+
+                            <option value="">
+                                Select Day
+                            </option>
+
+                            <option value="0"
+                                {% if form_data.day_of_week == 0 %}
+                                selected
+                                {% endif %}>
+                                Monday
+                            </option>
+
+                            <option value="1"
+                                {% if form_data.day_of_week == 1 %}
+                                selected
+                                {% endif %}>
+                                Tuesday
+                            </option>
+
+                            <option value="2"
+                                {% if form_data.day_of_week == 2 %}
+                                selected
+                                {% endif %}>
+                                Wednesday
+                            </option>
+
+                            <option value="3"
+                                {% if form_data.day_of_week == 3 %}
+                                selected
+                                {% endif %}>
+                                Thursday
+                            </option>
+
+                            <option value="4"
+                                {% if form_data.day_of_week == 4 %}
+                                selected
+                                {% endif %}>
+                                Friday
+                            </option>
+
+                            <option value="5"
+                                {% if form_data.day_of_week == 5 %}
+                                selected
+                                {% endif %}>
+                                Saturday
+                            </option>
+
+                            <option value="6"
+                                {% if form_data.day_of_week == 6 %}
+                                selected
+                                {% endif %}>
+                                Sunday
+                            </option>
+
+                        </select>
+
+                        <span>
+                            0 = Monday, 6 = Sunday
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 TIME INFORMATION
+            =================================================== -->
+
+            <div class="form-section">
+
+
+                <div class="form-section-header">
+
+                    <div>
+
+                        <p class="form-section-number">
+                            03
+                        </p>
+
+                        <h3>
+                            Time Information
+                        </h3>
+
+                    </div>
+
+                    <span>
+                        2 Features
+                    </span>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- HOUR -->
+
+                    <div class="form-group">
+
+                        <label for="hour">
+                            Hour
+                        </label>
+
+                        <input
+                            type="number"
+                            id="hour"
+                            name="hour"
+                            min="0"
+                            max="23"
+                            value="{{ form_data.hour|default:'' }}"
+                            placeholder="0 - 23"
+                            required>
+
+                        <span>
+                            Hour in 24-hour format
+                        </span>
+
+                    </div>
+
+
+                    <!-- MINUTE -->
+
+                    <div class="form-group">
+
+                        <label for="minute">
+                            Minute
+                        </label>
+
+                        <select
+                            id="minute"
+                            name="minute"
+                            required>
+
+                            <option value="">
+                                Select Minute
+                            </option>
+
+                            <option value="0"
+                                {% if form_data.minute == 0 %}
+                                selected
+                                {% endif %}>
+                                00 Minutes
+                            </option>
+
+                            <option value="30"
+                                {% if form_data.minute == 30 %}
+                                selected
+                                {% endif %}>
+                                30 Minutes
+                            </option>
+
+                        </select>
+
+                        <span>
+                            Supported values: 0 or 30
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 ERROR MESSAGE
+            =================================================== -->
+
+            {% if error_message %}
+
+            <div class="error-message">
+
+                <strong>
+                    Prediction Error
+                </strong>
+
+                <span>
+                    {{ error_message }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ==================================================
+                 PREDICT BUTTON
+            =================================================== -->
+
+            <button
+                type="submit"
+                class="predict-button">
+
+                <span>
+                    ⚡
+                </span>
+
+                Predict Electricity Consumption
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+
+    <!-- ==================================================
+         RESULT PANEL
+    =================================================== -->
+
+    <div class="result-container">
+
+
+        {% if prediction_result is not None %}
+
+
+        <!-- SUCCESS RESULT -->
+
+        <div class="result-card result-success">
+
+
+            <div class="result-icon">
+                ⚡
+            </div>
+
+
+            <p class="result-label">
+                PREDICTED CONSUMPTION
+            </p>
+
+
+            <div class="result-value">
+
+                {{ prediction_result }}
+
+            </div>
+
+
+            <div class="result-unit">
+                kWh
+            </div>
+
+
+            <div class="result-divider">
+            </div>
+
+
+            <p class="result-description">
+
+                Estimated electricity consumption
+                based on the information provided
+                to the XGBoost model.
+
+            </p>
+
+
+            <div class="result-model">
+
+                <span>
+                    Model
+                </span>
+
+                <strong>
+                    XGBoost Regressor
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- EMPTY RESULT -->
+
+        <div class="result-placeholder">
+
+
+            <div class="placeholder-icon">
+                ⚡
+            </div>
+
+
+            <p class="result-label">
+                PREDICTION RESULT
+            </p>
+
+
+            <h3>
+                Waiting for Input
+            </h3>
+
+
+            <p>
+
+                Enter the required information
+                and click the prediction button
+                to generate an electricity
+                consumption estimate.
+
+            </p>
+
+
+            <div class="placeholder-tip">
+
+                <strong>
+                    Tip
+                </strong>
+
+                <span>
+                    Use "Load Sample Input" to
+                    automatically fill the form.
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}
+
+
+{% block scripts %}
+
+
+<script>
+
+
+// ======================================================
+// LOAD SAMPLE INPUT
+// ======================================================
+
+function loadSampleInput() {
+
+
+    // Environmental conditions
+
+    document.getElementById(
+        "temperature"
+    ).value = "25.5";
+
+
+    document.getElementById(
+        "humidity"
+    ).value = "65";
+
+
+    document.getElementById(
+        "wind_speed"
+    ).value = "12.5";
+
+
+    document.getElementById(
+        "avg_past_consumption"
+    ).value = "4.5";
+
+
+    // Date
+
+    document.getElementById(
+        "year"
+    ).value = "2026";
+
+
+    document.getElementById(
+        "month"
+    ).value = "8";
+
+
+    document.getElementById(
+        "day"
+    ).value = "9";
+
+
+    document.getElementById(
+        "day_of_week"
+    ).value = "6";
+
+
+    // Time
+
+    document.getElementById(
+        "hour"
+    ).value = "18";
+
+
+    document.getElementById(
+        "minute"
+    ).value = "30";
+
+
+    // Visual feedback
+
+    const button =
+        document.querySelector(
+            ".sample-button"
+        );
+
+
+    const originalText =
+        button.innerText;
+
+
+    button.innerText =
+        "✓ Sample Loaded";
+
+
+    setTimeout(
+        function () {
+
+            button.innerText =
+                originalText;
+
+        },
+        1500
+    );
+
+}
+
+
+</script>
+
+
+{% endblock %}

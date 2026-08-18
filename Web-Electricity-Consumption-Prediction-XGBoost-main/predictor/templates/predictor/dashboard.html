@@ -1,0 +1,424 @@
+{% extends "predictor/base.html" %}
+
+
+{% block title %}
+Dashboard | Electricity Consumption Prediction
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- ==================================================
+     PAGE HEADER
+=================================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <p class="page-label">
+            MACHINE LEARNING PROJECT
+        </p>
+
+        <h1>
+            Electricity Consumption Prediction
+        </h1>
+
+        <p class="page-description">
+            Predict electricity consumption using an
+            XGBoost regression model trained on smart
+            meter and environmental data.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     DATASET STATISTICS
+=================================================== -->
+
+<div class="stats-grid">
+
+
+    <!-- TOTAL RECORDS -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ◉
+        </div>
+
+        <div class="stat-title">
+            Total Records
+        </div>
+
+        <div class="stat-value">
+            {{ total_records }}
+        </div>
+
+        <div class="stat-description">
+            Dataset records
+        </div>
+
+    </div>
+
+
+    <!-- FEATURES -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ◈
+        </div>
+
+        <div class="stat-title">
+            Features
+        </div>
+
+        <div class="stat-value">
+            {{ feature_count }}
+        </div>
+
+        <div class="stat-description">
+            Prediction features
+        </div>
+
+    </div>
+
+
+    <!-- TRAINING RECORDS -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ▣
+        </div>
+
+        <div class="stat-title">
+            Training Records
+        </div>
+
+        <div class="stat-value">
+            {{ training_records }}
+        </div>
+
+        <div class="stat-description">
+            80% of dataset
+        </div>
+
+    </div>
+
+
+    <!-- TESTING RECORDS -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+            ▤
+        </div>
+
+        <div class="stat-title">
+            Testing Records
+        </div>
+
+        <div class="stat-value">
+            {{ testing_records }}
+        </div>
+
+        <div class="stat-description">
+            20% of dataset
+        </div>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     MODEL PERFORMANCE
+=================================================== -->
+
+<div class="section-header">
+
+    <div>
+
+        <p class="page-label">
+            MODEL PERFORMANCE
+        </p>
+
+        <h2>
+            XGBoost Regression Metrics
+        </h2>
+
+        <p>
+            Performance of the trained model on the
+            chronological test dataset.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="metrics-grid">
+
+
+    <!-- MAE -->
+
+    <div class="metric-card">
+
+        <span>
+            Mean Absolute Error
+        </span>
+
+        <strong>
+            {{ metrics.mae|floatformat:4 }}
+        </strong>
+
+        <small>
+            MAE
+        </small>
+
+    </div>
+
+
+    <!-- MSE -->
+
+    <div class="metric-card">
+
+        <span>
+            Mean Squared Error
+        </span>
+
+        <strong>
+            {{ metrics.mse|floatformat:4 }}
+        </strong>
+
+        <small>
+            MSE
+        </small>
+
+    </div>
+
+
+    <!-- RMSE -->
+
+    <div class="metric-card">
+
+        <span>
+            Root Mean Squared Error
+        </span>
+
+        <strong>
+            {{ metrics.rmse|floatformat:4 }}
+        </strong>
+
+        <small>
+            RMSE
+        </small>
+
+    </div>
+
+
+    <!-- R2 -->
+
+    <div class="metric-card">
+
+        <span>
+            R² Score
+        </span>
+
+        <strong>
+            {{ metrics.r2|floatformat:4 }}
+        </strong>
+
+        <small>
+            Coefficient of Determination
+        </small>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     MODEL OVERVIEW
+=================================================== -->
+
+<div class="content-card dashboard-overview">
+
+
+    <div class="overview-header">
+
+
+        <div>
+
+            <p class="page-label">
+                MODEL OVERVIEW
+            </p>
+
+            <h2>
+                Electricity Consumption Prediction
+            </h2>
+
+        </div>
+
+
+        <div class="model-status">
+            ● Trained & Ready
+        </div>
+
+
+    </div>
+
+
+    <p>
+
+        This project uses an XGBoost Regression model
+        to predict electricity consumption from
+        environmental conditions, historical consumption,
+        and time-based features extracted from smart
+        meter timestamps.
+
+    </p>
+
+
+    <p>
+
+        The model uses a chronological 80/20 train-test
+        split rather than randomly shuffling the records,
+        which is more appropriate for time-dependent
+        electricity consumption data.
+
+    </p>
+
+
+    <!-- FEATURE TAGS -->
+
+    <div class="feature-tags">
+
+        <span>
+            Temperature
+        </span>
+
+        <span>
+            Humidity
+        </span>
+
+        <span>
+            Wind Speed
+        </span>
+
+        <span>
+            Past Consumption
+        </span>
+
+        <span>
+            Year
+        </span>
+
+        <span>
+            Month
+        </span>
+
+        <span>
+            Day
+        </span>
+
+        <span>
+            Hour
+        </span>
+
+        <span>
+            Minute
+        </span>
+
+        <span>
+            Day of Week
+        </span>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     QUICK ACTIONS
+=================================================== -->
+
+<div class="quick-actions">
+
+
+    <a href="{% url 'prediction' %}"
+       class="quick-action-card">
+
+
+        <div class="quick-action-icon">
+            ⚡
+        </div>
+
+
+        <div>
+
+            <h3>
+                Make a Prediction
+            </h3>
+
+            <p>
+                Enter environmental and time-based
+                information to estimate electricity
+                consumption.
+            </p>
+
+        </div>
+
+
+        <span class="quick-action-arrow">
+            →
+        </span>
+
+
+    </a>
+
+
+    <a href="{% url 'evaluation' %}"
+       class="quick-action-card">
+
+
+        <div class="quick-action-icon">
+            ▥
+        </div>
+
+
+        <div>
+
+            <h3>
+                View Evaluation
+            </h3>
+
+            <p>
+                Explore model metrics, actual versus
+                predicted values, and feature importance.
+            </p>
+
+        </div>
+
+
+        <span class="quick-action-arrow">
+            →
+        </span>
+
+
+    </a>
+
+
+</div>
+
+
+{% endblock %}

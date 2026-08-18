@@ -1,0 +1,388 @@
+{% extends "predictor/base.html" %}
+{% load static %}
+
+
+{% block title %}
+Evaluation | Electricity Consumption Prediction
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- ==================================================
+     PAGE HEADER
+================================================== -->
+
+<div class="page-header">
+
+    <div>
+
+        <p class="page-label">
+            MODEL EVALUATION
+        </p>
+
+        <h1>
+            XGBoost Model Evaluation
+        </h1>
+
+        <p class="page-description">
+            Analyze the performance of the electricity
+            consumption prediction model using evaluation
+            metrics and visualizations.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     PERFORMANCE METRICS
+================================================== -->
+
+<div class="metrics-grid evaluation-metrics">
+
+
+    <!-- MAE -->
+
+    <div class="metric-card">
+
+        <span>
+            Mean Absolute Error
+        </span>
+
+        <strong>
+            {{ metrics.mae|floatformat:4 }}
+        </strong>
+
+        <small>
+            MAE
+        </small>
+
+    </div>
+
+
+    <!-- MSE -->
+
+    <div class="metric-card">
+
+        <span>
+            Mean Squared Error
+        </span>
+
+        <strong>
+            {{ metrics.mse|floatformat:4 }}
+        </strong>
+
+        <small>
+            MSE
+        </small>
+
+    </div>
+
+
+    <!-- RMSE -->
+
+    <div class="metric-card">
+
+        <span>
+            Root Mean Squared Error
+        </span>
+
+        <strong>
+            {{ metrics.rmse|floatformat:4 }}
+        </strong>
+
+        <small>
+            RMSE
+        </small>
+
+    </div>
+
+
+    <!-- R2 -->
+
+    <div class="metric-card">
+
+        <span>
+            R² Score
+        </span>
+
+        <strong>
+            {{ metrics.r2|floatformat:4 }}
+        </strong>
+
+        <small>
+            Coefficient of Determination
+        </small>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     ACTUAL VS PREDICTED CHART
+================================================== -->
+
+<div class="chart-card">
+
+
+    <div class="chart-header">
+
+        <div>
+
+            <p class="page-label">
+                PREDICTION ANALYSIS
+            </p>
+
+            <h2>
+                Actual vs Predicted Consumption
+            </h2>
+
+            <p>
+                Comparison between actual electricity
+                consumption and values predicted by
+                the XGBoost model.
+            </p>
+
+        </div>
+
+
+        <div class="chart-badge">
+            First 100 Test Records
+        </div>
+
+
+    </div>
+
+
+    <div class="chart-container">
+
+        <canvas
+            id="actualPredictedChart">
+        </canvas>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     FEATURE IMPORTANCE CHART
+================================================== -->
+
+<div class="chart-card">
+
+
+    <div class="chart-header">
+
+        <div>
+
+            <p class="page-label">
+                MODEL INTERPRETABILITY
+            </p>
+
+            <h2>
+                XGBoost Feature Importance
+            </h2>
+
+            <p>
+                Relative contribution of each feature
+                used by the XGBoost regression model.
+            </p>
+
+        </div>
+
+
+        <div class="chart-badge">
+            10 Features
+        </div>
+
+
+    </div>
+
+
+    <div class="chart-container feature-chart">
+
+        <canvas
+            id="featureImportanceChart">
+        </canvas>
+
+    </div>
+
+
+</div>
+
+
+<!-- ==================================================
+     EVALUATION INFORMATION
+================================================== -->
+
+<div class="content-card evaluation-info">
+
+
+    <div class="card-header">
+
+        <div>
+
+            <p class="page-label">
+                METRIC GUIDE
+            </p>
+
+            <h2>
+                Understanding Model Performance
+            </h2>
+
+            <p>
+                The following metrics are used to evaluate
+                the regression model.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="evaluation-grid">
+
+
+        <!-- MAE -->
+
+        <div>
+
+            <div class="evaluation-number">
+                01
+            </div>
+
+            <h3>
+                Mean Absolute Error
+            </h3>
+
+            <p>
+
+                MAE represents the average absolute
+                difference between actual and predicted
+                electricity consumption values.
+
+            </p>
+
+        </div>
+
+
+        <!-- MSE -->
+
+        <div>
+
+            <div class="evaluation-number">
+                02
+            </div>
+
+            <h3>
+                Mean Squared Error
+            </h3>
+
+            <p>
+
+                MSE calculates the average squared
+                prediction error. Larger errors receive
+                greater weight because the errors are
+                squared.
+
+            </p>
+
+        </div>
+
+
+        <!-- RMSE -->
+
+        <div>
+
+            <div class="evaluation-number">
+                03
+            </div>
+
+            <h3>
+                Root Mean Squared Error
+            </h3>
+
+            <p>
+
+                RMSE is the square root of MSE and
+                represents prediction error in the same
+                unit as electricity consumption.
+
+            </p>
+
+        </div>
+
+
+        <!-- R2 -->
+
+        <div>
+
+            <div class="evaluation-number">
+                04
+            </div>
+
+            <h3>
+                R² Score
+            </h3>
+
+            <p>
+
+                R² indicates how much of the variation
+                in electricity consumption is explained
+                by the model. Higher values generally
+                indicate better explanatory performance.
+
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- ==================================================
+     CHART.JS LIBRARY
+================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- ==================================================
+     DATA FROM DJANGO
+================================================== -->
+
+<script>
+
+const actualPredictedData =
+    {{ actual_vs_predicted|safe }};
+
+
+const featureImportanceData =
+    {{ feature_importance|safe }};
+
+</script>
+
+
+<!-- ==================================================
+     PROJECT CHARTS
+================================================== -->
+
+<script src="{% static 'predictor/js/charts.js' %}"></script>
+
+
+{% endblock %}
